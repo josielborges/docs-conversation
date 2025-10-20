@@ -30,10 +30,17 @@ class Database:
                 notebook_id TEXT NOT NULL,
                 name TEXT NOT NULL,
                 type TEXT NOT NULL,
+                view_url TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (notebook_id) REFERENCES notebooks(id) ON DELETE CASCADE
             )
         """)
+        
+        # Add view_url column if it doesn't exist
+        cursor.execute("PRAGMA table_info(sources)")
+        columns = [column[1] for column in cursor.fetchall()]
+        if 'view_url' not in columns:
+            cursor.execute("ALTER TABLE sources ADD COLUMN view_url TEXT")
         
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS conversations (
@@ -104,20 +111,20 @@ class Database:
         conn.commit()
         conn.close()
     
-    def add_source(self, notebook_id: str, name: str, source_type: str):
+    def add_source(self, notebook_id: str, name: str, source_type: str, view_url: str = None):
         conn = self.get_connection()
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO sources (notebook_id, name, type) VALUES (?, ?, ?)", 
-                      (notebook_id, name, source_type))
+        cursor.execute("INSERT INTO sources (notebook_id, name, type, view_url) VALUES (?, ?, ?, ?)", 
+                      (notebook_id, name, source_type, view_url))
         conn.commit()
         conn.close()
     
     def get_sources(self, notebook_id: str) -> List[Dict]:
         conn = self.get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT id, name, type, created_at FROM sources WHERE notebook_id = ? ORDER BY created_at DESC", 
+        cursor.execute("SELECT id, name, type, view_url, created_at FROM sources WHERE notebook_id = ? ORDER BY created_at DESC", 
                       (notebook_id,))
-        sources = [{"id": row[0], "name": row[1], "type": row[2], "created_at": row[3]} for row in cursor.fetchall()]
+        sources = [{"id": row[0], "name": row[1], "type": row[2], "view_url": row[3], "created_at": row[4]} for row in cursor.fetchall()]
         conn.close()
         return sources
     

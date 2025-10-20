@@ -66,16 +66,19 @@
           </div>
           
           <div v-else class="space-y-2">
-            <label v-for="source in sources" :key="source.id" class="flex items-start gap-3 p-4 rounded-xl bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.1)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer mb-3">
+            <div v-for="source in sources" :key="source.id" class="flex items-start gap-3 p-4 rounded-xl bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.1)] hover:-translate-y-0.5 transition-all duration-300 mb-3">
               <input type="checkbox" v-model="source.enabled" class="mt-1 rounded border-[#E0E0E0] text-[#2B5AA8] focus:ring-[#2B5AA8]"/>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-sm" :class="getFileIcon(source.name).color">{{ getFileIcon(source.name).icon }}</span>
                   <p class="text-sm font-medium text-[#0e141b] dark:text-slate-50 truncate">{{ source.name }}</p>
+                  <button v-if="canViewSource(source)" @click="viewSource(source)" class="ml-auto p-1 rounded hover:bg-slate-100 text-primary">
+                    <span class="material-symbols-outlined text-sm">open_in_new</span>
+                  </button>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ source.type }}</p>
               </div>
-            </label>
+            </div>
           </div>
         </div>
       </aside>
@@ -99,7 +102,7 @@
             <div class="bg-white dark:bg-slate-900/70 rounded-xl p-8 border border-slate-200 dark:border-slate-800">
               <div class="flex items-center justify-between mb-6">
                 <h2 class="text-2xl font-bold text-[#0e141b] dark:text-slate-50">Resumo das Fontes</h2>
-                <button @click="generateSummary" :disabled="summaryLoading" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-bold disabled:opacity-50">
+                <button @click="generateSummary" :disabled="summaryLoading" :class="['px-4 py-2 text-white rounded-lg text-sm font-bold disabled:opacity-50 transition-all', summaryButtonHighlighted ? 'bg-orange-500 hover:bg-orange-600 animate-pulse' : 'bg-primary hover:bg-primary/90']">
                   {{ summaryLoading ? 'Gerando...' : 'Atualizar Resumo' }}
                 </button>
               </div>
@@ -212,12 +215,13 @@
     </div>
 
     <div v-if="showUploadModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showUploadModal = false">
-      <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+      <div :class="['bg-white rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,0,0,0.12)] max-h-[85vh] overflow-y-auto', uploadTab === 'estante' ? 'max-w-4xl w-full mx-4' : 'max-w-lg w-full mx-4']">
         <h3 class="text-xl font-bold text-[#2B5AA8] mb-6">ADICIONAR FONTE</h3>
         
         <div class="flex gap-2 mb-4">
-          <button @click="uploadTab = 'file'" :class="['flex-1 px-4 py-2 rounded-lg text-sm font-medium', uploadTab === 'file' ? 'bg-primary/10 text-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400']">Enviar Arquivo</button>
-          <button @click="uploadTab = 'link'" :class="['flex-1 px-4 py-2 rounded-lg text-sm font-medium', uploadTab === 'link' ? 'bg-primary/10 text-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400']">Adicionar Link</button>
+          <button @click="uploadTab = 'file'" :class="['flex-1 px-3 py-2 rounded-lg text-xs font-medium', uploadTab === 'file' ? 'bg-primary/10 text-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400']">Arquivo</button>
+          <button @click="uploadTab = 'link'" :class="['flex-1 px-3 py-2 rounded-lg text-xs font-medium', uploadTab === 'link' ? 'bg-primary/10 text-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400']">Link</button>
+          <button @click="selectEstanteTab" :class="['flex-1 px-3 py-2 rounded-lg text-xs font-medium', uploadTab === 'estante' ? 'bg-primary/10 text-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400']">Estante</button>
         </div>
 
         <div v-if="uploadTab === 'file'">
@@ -236,6 +240,93 @@
           <div class="flex gap-3">
             <button @click="addLinks" :disabled="!linkUrls.trim() || uploading" class="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold disabled:opacity-50">{{ uploading ? 'Adicionando...' : 'Adicionar Links' }}</button>
             <button @click="closeUploadModal" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-[#0e141b] dark:text-white rounded-lg font-bold">Cancelar</button>
+          </div>
+        </div>
+
+        <div v-else-if="uploadTab === 'estante'" class="h-96">
+          <div class="flex h-full gap-4">
+            <!-- Sidebar Navigation -->
+            <div class="w-72 flex flex-col border-r border-slate-200 pr-4">
+              <div v-if="!selectedArea" class="flex-1">
+                <h4 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-lg">school</span>
+                  Áreas Tecnológicas
+                </h4>
+                <div v-if="uploading && !estanteAreas.length" class="flex items-center justify-center py-12">
+                  <div class="text-center">
+                    <div class="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
+                    <p class="text-sm text-slate-500">Carregando...</p>
+                  </div>
+                </div>
+                <div v-else class="space-y-1 overflow-y-auto max-h-80">
+                  <button v-for="area in estanteAreas" :key="area.id" @click="selectArea(area)" class="w-full p-2 text-left rounded-lg hover:bg-primary/5 transition-colors group">
+                    <div class="font-medium text-sm text-slate-800 group-hover:text-primary">{{ area.nome }}</div>
+                  </button>
+                </div>
+              </div>
+
+              <div v-else-if="!selectedModalidade" class="flex-1">
+                <div class="flex items-center gap-2 mb-3">
+                  <button @click="selectedArea = null" class="text-primary hover:text-primary/80 text-sm font-medium flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">←</span> Voltar
+                  </button>
+                </div>
+                <h4 class="text-base font-bold text-slate-800 mb-1">{{ selectedArea.nome }}</h4>
+                <p class="text-xs text-slate-500 mb-3">Modalidades</p>
+                <div class="space-y-1 overflow-y-auto max-h-72">
+                  <button v-for="modalidade in estanteModalidades" :key="modalidade.id" @click="selectModalidade(modalidade)" class="w-full p-2 text-left rounded-lg hover:bg-primary/5 transition-colors group">
+                    <div class="font-medium text-sm text-slate-800 group-hover:text-primary">{{ modalidade.nome }}</div>
+                    <div class="text-xs text-slate-500">{{ modalidade.sigla }}</div>
+                  </button>
+                </div>
+              </div>
+
+              <div v-else class="flex-1 flex flex-col">
+                <div class="flex items-center gap-2 mb-3">
+                  <button @click="selectedModalidade = null; estanteLivros = []" class="text-primary hover:text-primary/80 text-sm font-medium flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">←</span> Voltar
+                  </button>
+                </div>
+                <h4 class="text-base font-bold text-slate-800 mb-1">{{ selectedModalidade.nome }}</h4>
+                <p class="text-xs text-slate-500 mb-4">{{ selectedArea.nome }}</p>
+                <div class="mt-auto space-y-2">
+                  <button @click="addSelectedLivros" :disabled="!selectedLivros.length || uploading" class="w-full px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium disabled:opacity-50 text-sm">
+                    {{ uploading ? 'Adicionando...' : selectedLivros.length ? `Adicionar ${selectedLivros.length} Livro${selectedLivros.length > 1 ? 's' : ''}` : 'Selecione livros' }}
+                  </button>
+                  <button @click="closeUploadModal" class="w-full px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium text-sm">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Books Grid -->
+            <div class="flex-1 flex flex-col">
+              <div v-if="selectedModalidade">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-base font-bold text-slate-800">Livros Disponíveis</h4>
+                  <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded">{{ estanteLivros.length }} livros</span>
+                </div>
+                <div class="overflow-y-auto flex-1">
+                  <div class="grid grid-cols-1 gap-3">
+                    <div v-for="livro in estanteLivros" :key="livro.id" @click="toggleLivroSelection(livro)" :class="['flex gap-3 p-3 rounded-lg cursor-pointer transition-all', isLivroSelected(livro) ? 'border-2 border-primary bg-primary/10 shadow-md' : 'border border-slate-200 hover:border-primary/30 hover:bg-primary/5']">
+                      <img :src="livro.thumbnailLink" :alt="livro.nome" class="w-12 h-16 object-cover rounded shadow-sm flex-shrink-0" onerror="this.style.display='none'"/>
+                      <div class="flex-1 min-w-0">
+                        <div :class="['font-medium text-sm leading-tight mb-1', isLivroSelected(livro) ? 'text-primary' : 'text-slate-800']">{{ livro.nome }}</div>
+                        <div class="text-xs text-slate-500">{{ livro.curso }}</div>
+                        <div class="text-xs text-slate-400 mt-1">{{ livro.areaTecnologica }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="flex items-center justify-center h-full">
+                <div class="text-center text-slate-400">
+                  <span class="material-symbols-outlined text-4xl mb-2">menu_book</span>
+                  <p class="text-sm">Selecione uma modalidade para ver os livros</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -279,7 +370,16 @@ export default {
       messages: [],
       userMessage: '',
       uploading: false,
-      sending: false
+      sending: false,
+      summaryButtonHighlighted: false,
+      // Estante de Livros
+      estanteAreas: [],
+      estanteModalidades: [],
+      estanteLivros: [],
+      selectedArea: null,
+      selectedModalidade: null,
+      selectedLivros: [],
+      estanteCache: this.loadEstanteCache()
     }
   },
   mounted() {
@@ -463,7 +563,7 @@ export default {
       try {
         await axios.post(`${API_URL}/notebooks/${this.currentNotebook}/upload`, formData)
         await this.loadSources()
-        await this.generateSummary()
+        this.highlightSummaryButton()
         this.selectedFiles = []
         this.showUploadModal = false
         this.$refs.fileInput.value = ''
@@ -485,7 +585,7 @@ export default {
           await axios.post(`${API_URL}/notebooks/${this.currentNotebook}/add-link`, { url })
         }
         await this.loadSources()
-        await this.generateSummary()
+        this.highlightSummaryButton()
         this.linkUrls = ''
         this.showUploadModal = false
       } catch (error) {
@@ -497,6 +597,106 @@ export default {
     closeUploadModal() {
       this.showUploadModal = false
       this.linkUrls = ''
+      this.resetEstanteState()
+    },
+    resetEstanteState() {
+      this.estanteModalidades = []
+      this.estanteLivros = []
+      this.selectedArea = null
+      this.selectedModalidade = null
+      this.selectedLivros = []
+    },
+    loadEstanteCache() {
+      const cached = localStorage.getItem('estanteCache')
+      return cached ? JSON.parse(cached) : { areas: null, modalidades: {} }
+    },
+    saveEstanteCache() {
+      localStorage.setItem('estanteCache', JSON.stringify(this.estanteCache))
+    },
+    async selectEstanteTab() {
+      this.uploadTab = 'estante'
+      if (!this.estanteCache.areas) {
+        await this.loadEstanteAreas()
+      } else {
+        this.estanteAreas = this.estanteCache.areas
+      }
+    },
+    async loadEstanteAreas() {
+      this.uploading = true
+      try {
+        const response = await axios.get(`${API_URL}/estante/areas`)
+        this.estanteAreas = response.data
+        this.estanteCache.areas = response.data
+        this.saveEstanteCache()
+      } catch (error) {
+        alert('Erro ao carregar áreas: ' + (error.response?.data?.detail || error.message))
+      } finally {
+        this.uploading = false
+      }
+    },
+    async selectArea(area) {
+      this.selectedArea = area
+      
+      if (this.estanteCache.modalidades[area.id]) {
+        this.estanteModalidades = this.estanteCache.modalidades[area.id]
+        return
+      }
+      
+      this.uploading = true
+      try {
+        const response = await axios.get(`${API_URL}/estante/areas/${area.id}/modalidades`)
+        this.estanteModalidades = response.data
+        this.estanteCache.modalidades[area.id] = response.data
+        this.saveEstanteCache()
+      } catch (error) {
+        alert('Erro ao carregar modalidades: ' + (error.response?.data?.detail || error.message))
+      } finally {
+        this.uploading = false
+      }
+    },
+    async selectModalidade(modalidade) {
+      this.selectedModalidade = modalidade
+      this.uploading = true
+      try {
+        const response = await axios.get(`${API_URL}/estante/areas/${this.selectedArea.id}/modalidades/${modalidade.id}/livros`)
+        console.log('API Response:', response.data)
+        this.estanteLivros = response.data?.data || []
+      } catch (error) {
+        alert('Erro ao carregar livros: ' + (error.response?.data?.detail || error.message))
+      } finally {
+        this.uploading = false
+      }
+    },
+    toggleLivroSelection(livro) {
+      const index = this.selectedLivros.findIndex(l => l.id === livro.id)
+      if (index > -1) {
+        this.selectedLivros.splice(index, 1)
+      } else {
+        this.selectedLivros.push(livro)
+      }
+    },
+    isLivroSelected(livro) {
+      return this.selectedLivros.some(l => l.id === livro.id)
+    },
+    async addSelectedLivros() {
+      if (!this.selectedLivros.length || !this.currentNotebook) return
+      
+      this.uploading = true
+      try {
+        await axios.post(`${API_URL}/notebooks/${this.currentNotebook}/add-estante-livros`, {
+          livros: this.selectedLivros
+        })
+        
+        await this.loadSources()
+        this.highlightSummaryButton()
+        
+        this.showUploadModal = false
+        this.resetEstanteState()
+      } catch (error) {
+        alert('Erro ao adicionar livros: ' + (error.response?.data?.detail || error.message))
+      } finally {
+        this.uploading = false
+      }
     },
     async sendMessage() {
       if (!this.userMessage.trim() || !this.currentConversation) return
@@ -528,6 +728,16 @@ export default {
       if (filename.endsWith('.docx')) return { icon: 'article', color: 'text-blue-600' }
       return { icon: 'description', color: 'text-slate-500' }
     },
+    canViewSource(source) {
+      return source.type === 'link' || source.type === 'estante' || source.view_url
+    },
+    viewSource(source) {
+      if (source.view_url) {
+        window.open(source.view_url, '_blank')
+      } else if (source.type === 'link') {
+        window.open(source.name, '_blank')
+      }
+    },
     scrollToBottom() {
       this.$nextTick(() => {
         const container = this.$refs.chatContainer
@@ -536,6 +746,12 @@ export default {
     },
     renderMarkdown(text) {
       return marked.parse(text)
+    },
+    highlightSummaryButton() {
+      this.summaryButtonHighlighted = true
+      setTimeout(() => {
+        this.summaryButtonHighlighted = false
+      }, 3000)
     },
     formatDate(dateStr) {
       const date = new Date(dateStr)

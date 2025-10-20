@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 import requests
 from bs4 import BeautifulSoup
 from database import Database
+import base64
 
 load_dotenv()
 
@@ -59,6 +60,8 @@ class ConversationCreate(BaseModel):
 
 class LinkRequest(BaseModel):
     url: str
+
+
 
 def extract_text(file_content: bytes, filename: str) -> str:
     if filename.endswith('.pdf'):
@@ -163,7 +166,7 @@ async def add_link(notebook_id: str, link: LinkRequest):
                 metadatas=[{"filename": link.url, "chunk": i}],
                 ids=[f"{link.url}_{i}_{uuid.uuid4()}"]
             )
-        db.add_source(notebook_id, link.url, "link")
+        db.add_source(notebook_id, link.url, "link", link.url)
         return {"message": "Link adicionado com sucesso"}
     except HTTPException:
         raise
@@ -307,3 +310,130 @@ Fontes: {', '.join(sources)}"""
         print(traceback.format_exc())
         print("===================\n")
         raise HTTPException(status_code=500, detail=str(e))
+
+# Estante de Livros endpoints
+@app.get("/estante/areas")
+async def get_estante_areas():
+    try:
+        username = os.getenv("ESTANTE_USERNAME")
+        password = os.getenv("ESTANTE_PASSWORD")
+        
+        if not username or not password:
+            raise HTTPException(status_code=500, detail="Credenciais da Estante não configuradas")
+        
+        auth = base64.b64encode(f"{username}:{password}".encode()).decode()
+        headers = {"Authorization": f"Basic {auth}"}
+
+        print(headers)
+        
+        response = requests.get(
+            "https://api-recursosdidaticos.senai.br/api/estante/areasTecnologicas",
+            headers=headers,
+            timeout=10
+        )
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Erro ao buscar áreas: {str(e)}")
+
+@app.get("/estante/areas/{area_id}/modalidades")
+async def get_estante_modalidades(area_id: int):
+    try:
+        username = os.getenv("ESTANTE_USERNAME")
+        password = os.getenv("ESTANTE_PASSWORD")
+        
+        if not username or not password:
+            raise HTTPException(status_code=500, detail="Credenciais da Estante não configuradas")
+        
+        auth = base64.b64encode(f"{username}:{password}".encode()).decode()
+        headers = {"Authorization": f"Basic {auth}"}
+        
+        response = requests.get(
+            f"https://api-recursosdidaticos.senai.br/api/estante/areaTecnologica/{area_id}/modalidades",
+            headers=headers,
+            timeout=10
+        )
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Erro ao buscar modalidades: {str(e)}")
+
+@app.get("/estante/areas/{area_id}/modalidades/{modalidade_id}/livros")
+async def get_estante_livros(area_id: int, modalidade_id: int):
+    try:
+        username = os.getenv("ESTANTE_USERNAME")
+        password = os.getenv("ESTANTE_PASSWORD")
+        
+        if not username or not password:
+            raise HTTPException(status_code=500, detail="Credenciais da Estante não configuradas")
+        
+        auth = base64.b64encode(f"{username}:{password}".encode()).decode()
+        headers = {"Authorization": f"Basic {auth}"}
+        
+        response = requests.get(
+            f"https://api-recursosdidaticos.senai.br/api/estante/areaTecnologica/{area_id}/modalidade/{modalidade_id}/livros",
+            headers=headers,
+            timeout=10
+        )
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Erro ao buscar livros: {str(e)}")
+
+class EstanteLivrosRequest(BaseModel):
+    livros: List[dict]
+
+@app.post("/notebooks/{notebook_id}/add-estante-livros")
+async def add_estante_livros(notebook_id: str, request: EstanteLivrosRequest):
+    if notebook_id not in notebooks:
+        raise HTTPException(status_code=404, detail="Notebook not found")
+    
+    collection = notebooks[notebook_id]["collection"]
+    username = os.getenv("ESTANTE_USERNAME")
+    password = os.getenv("ESTANTE_PASSWORD")
+    
+    if not username or not password:
+        raise HTTPException(status_code=500, detail="Credenciais da Estante não configuradas")
+    
+    auth = base64.b64encode(f"{username}:{password}".encode()).decode()
+    headers = {"Authorization": f"Basic {auth}"}
+    
+    processed_count = 0
+    
+    try:
+        for livro in request.livros:
+            try:
+                # Download book content
+                response = requests.get(
+                    f"https://api.recursosdidaticos.senai.br/api/estante/livros/{livro['driveId']}/download",
+                    headers=headers,
+                    timeout=30
+                )
+                response.raise_for_status()
+                
+                # Extract text from PDF
+                text = extract_text(response.content, f"{livro['nome']}.pdf")
+                if not text:
+                    continue
+                
+                # Process and add to collection
+                chunks = chunk_text(text)
+                for i, chunk in enumerate(chunks):
+                    collection.add(
+                        documents=[chunk],
+                        metadatas=[{"filename": livro['nome'], "chunk": i}],
+                        ids=[f"{livro['nome']}_{i}_{uuid.uuid4()}"]
+                    )
+                
+                # Add to database
+                db.add_source(notebook_id, livro['nome'], "estante", livro['webViewLink'])
+                processed_count += 1
+                
+            except Exception as e:
+                print(f"Erro ao processar livro {livro['nome']}: {str(e)}")
+                continue
+        
+        return {"message": f"{processed_count} livro(s) adicionado(s) com sucesso"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao processar livros: {str(e)}")
