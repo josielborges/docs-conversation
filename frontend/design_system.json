@@ -1,0 +1,362 @@
+{
+  "design_system": {
+    "name": "SENAI Play Interface Design System",
+    "version": "1.0.0",
+    "description": "Educational platform interface with soft gradients, conversational UI, and modular card-based navigation",
+    
+    "color_palette": {
+      "primary": {
+        "blue": "#2B5AA8",
+        "light_blue": "#4A8FE7",
+        "accent_blue": "#1E88E5"
+      },
+      "secondary": {
+        "orange": "#FF6B35",
+        "coral": "#FF8C6B",
+        "warm_accent": "#FFB199"
+      },
+      "background": {
+        "gradient_start": "#FFE8E8",
+        "gradient_mid": "#F5E6F0",
+        "gradient_end": "#D4DBF4",
+        "description": "Soft tri-color gradient from warm pink to purple to cool blue"
+      },
+      "neutral": {
+        "white": "#FFFFFF",
+        "light_gray": "#F5F5F5",
+        "medium_gray": "#E0E0E0",
+        "text_primary": "#2C2C2C",
+        "text_secondary": "#666666"
+      },
+      "interactive": {
+        "message_user": "#2B7DE9",
+        "message_bot": "#FFFFFF",
+        "hover_state": "rgba(43, 93, 168, 0.08)"
+      }
+    },
+    
+    "typography": {
+      "font_families": {
+        "primary": "Open Sans, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        "display": "Bebas Neue, Impact, sans-serif",
+        "brand": "Custom SENAI font (bold, condensed)"
+      },
+      "scale": {
+        "heading_xl": {
+          "size": "32px",
+          "weight": 700,
+          "line_height": "1.2"
+        },
+        "heading_large": {
+          "size": "24px",
+          "weight": 700,
+          "line_height": "1.3"
+        },
+        "heading_medium": {
+          "size": "20px",
+          "weight": 600,
+          "line_height": "1.4"
+        },
+        "body_large": {
+          "size": "16px",
+          "weight": 400,
+          "line_height": "1.5"
+        },
+        "body_medium": {
+          "size": "14px",
+          "weight": 400,
+          "line_height": "1.5"
+        },
+        "body_small": {
+          "size": "13px",
+          "weight": 400,
+          "line_height": "1.4"
+        },
+        "caption": {
+          "size": "12px",
+          "weight": 400,
+          "line_height": "1.3"
+        }
+      }
+    },
+    
+    "spacing": {
+      "scale": "4px base unit",
+      "values": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "24px",
+        "xl": "32px",
+        "xxl": "48px",
+        "xxxl": "64px"
+      },
+      "component_spacing": {
+        "card_padding": "16px-24px",
+        "card_gap": "16px",
+        "section_margin": "32px",
+        "message_gap": "12px"
+      }
+    },
+    
+    "components": {
+      "navigation_sidebar": {
+        "width": "260px",
+        "background": "rgba(255, 255, 255, 0.7)",
+        "backdrop_filter": "blur(10px)",
+        "padding": "24px 16px",
+        "border_radius": "0px",
+        "description": "Left-aligned vertical navigation with frosted glass effect"
+      },
+      
+      "nav_card": {
+        "background": "#FFFFFF",
+        "border_radius": "12px",
+        "padding": "16px",
+        "shadow": "0 2px 8px rgba(0, 0, 0, 0.06)",
+        "hover_shadow": "0 4px 12px rgba(0, 0, 0, 0.1)",
+        "transition": "all 0.3s ease",
+        "margin_bottom": "12px",
+        "states": {
+          "default": "white background, subtle shadow",
+          "hover": "slight lift, deeper shadow",
+          "active": "border accent or background tint"
+        }
+      },
+      
+      "icon_container": {
+        "size": "40px-48px",
+        "background": "brand color or transparent",
+        "border_radius": "8px",
+        "icon_size": "20px-24px",
+        "description": "Colored square containers for icons in navigation cards"
+      },
+      
+      "chat_interface": {
+        "layout": "centered column, max-width 800px",
+        "background": "transparent",
+        "padding": "24px",
+        "message_alignment": {
+          "user": "right",
+          "bot": "left"
+        }
+      },
+      
+      "message_bubble": {
+        "user": {
+          "background": "#2B7DE9",
+          "color": "#FFFFFF",
+          "border_radius": "18px 18px 4px 18px",
+          "padding": "12px 20px",
+          "max_width": "70%",
+          "align": "flex-end"
+        },
+        "bot": {
+          "background": "#FFFFFF",
+          "color": "#2C2C2C",
+          "border_radius": "18px 18px 18px 4px",
+          "padding": "16px 20px",
+          "max_width": "80%",
+          "shadow": "0 2px 8px rgba(0, 0, 0, 0.08)",
+          "align": "flex-start"
+        }
+      },
+      
+      "input_field": {
+        "background": "#FFFFFF",
+        "border": "1px solid #E0E0E0",
+        "border_radius": "24px",
+        "padding": "12px 20px",
+        "font_size": "14px",
+        "shadow": "0 2px 6px rgba(0, 0, 0, 0.05)",
+        "focus_state": {
+          "border_color": "#2B7DE9",
+          "shadow": "0 2px 8px rgba(43, 125, 233, 0.15)"
+        }
+      },
+      
+      "button_primary": {
+        "background": "#2B5AA8",
+        "color": "#FFFFFF",
+        "border_radius": "8px",
+        "padding": "10px 24px",
+        "font_weight": 600,
+        "transition": "all 0.2s ease",
+        "hover": {
+          "background": "#1E4A8F",
+          "transform": "translateY(-1px)"
+        }
+      },
+      
+      "button_icon": {
+        "size": "40px",
+        "background": "transparent or white",
+        "border_radius": "50%",
+        "icon_size": "20px",
+        "hover": {
+          "background": "rgba(0, 0, 0, 0.05)"
+        }
+      },
+      
+      "info_card": {
+        "background": "#FFFFFF",
+        "border_radius": "16px",
+        "padding": "24px",
+        "shadow": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "layout": "flex column with centered content"
+      },
+      
+      "badge": {
+        "background": "brand color",
+        "color": "#FFFFFF",
+        "border_radius": "12px",
+        "padding": "4px 12px",
+        "font_size": "12px",
+        "font_weight": 600
+      },
+      
+      "action_bar": {
+        "position": "bottom fixed or below input",
+        "background": "transparent or light",
+        "layout": "horizontal grid of icon buttons",
+        "gap": "8px",
+        "padding": "16px"
+      }
+    },
+    
+    "layout_patterns": {
+      "three_column_layout": {
+        "description": "Sidebar (260px) | Main content (flexible) | Info panel (300px)",
+        "sidebar": "fixed width, left aligned",
+        "main": "centered, max-width constrained",
+        "info_panel": "fixed width, right aligned"
+      },
+      
+      "conversational_flow": {
+        "pattern": "Alternating left/right message bubbles in vertical column",
+        "avatar_position": "Left side for bot messages",
+        "spacing": "12px between messages, 24px between message groups"
+      },
+      
+      "card_grid": {
+        "pattern": "Vertical stack of cards in sidebar navigation",
+        "gap": "12px-16px",
+        "card_width": "100% of container"
+      }
+    },
+    
+    "visual_effects": {
+      "shadows": {
+        "sm": "0 1px 3px rgba(0, 0, 0, 0.06)",
+        "md": "0 2px 8px rgba(0, 0, 0, 0.08)",
+        "lg": "0 4px 12px rgba(0, 0, 0, 0.1)",
+        "xl": "0 8px 24px rgba(0, 0, 0, 0.12)"
+      },
+      
+      "gradients": {
+        "background": "linear-gradient(135deg, #FFE8E8 0%, #F5E6F0 50%, #D4DBF4 100%)",
+        "overlay": "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 100%)"
+      },
+      
+      "blur_effects": {
+        "frosted_glass": "backdrop-filter: blur(10px)",
+        "subtle_overlay": "backdrop-filter: blur(5px)"
+      },
+      
+      "transitions": {
+        "default": "all 0.3s ease",
+        "fast": "all 0.15s ease",
+        "slow": "all 0.5s ease"
+      }
+    },
+    
+    "brand_elements": {
+      "logo_treatment": {
+        "style": "Bold, uppercase, condensed sans-serif",
+        "color": "Primary blue (#2B5AA8)",
+        "usage": "Top-left corner, fixed position"
+      },
+      
+      "accent_labels": {
+        "style": "Uppercase, bold, display font",
+        "examples": "SENAI Play, FUTURO DIGITAL",
+        "color": "Primary or secondary brand colors",
+        "treatment": "Often in colored containers or badges"
+      },
+      
+      "iconography": {
+        "style": "Line icons, 2px stroke weight",
+        "size": "20px-24px standard",
+        "color": "Matches parent container or brand color"
+      }
+    },
+    
+    "interaction_patterns": {
+      "hover_states": {
+        "cards": "Lift effect (translateY -2px) + shadow increase",
+        "buttons": "Background darken + subtle lift",
+        "icons": "Background tint or scale increase"
+      },
+      
+      "focus_states": {
+        "inputs": "Border color change + shadow",
+        "buttons": "Outline with brand color"
+      },
+      
+      "active_states": {
+        "nav_items": "Background tint or left border accent",
+        "buttons": "Slight press effect (translateY 1px)"
+      }
+    },
+    
+    "responsive_behavior": {
+      "breakpoints": {
+        "mobile": "< 768px",
+        "tablet": "768px - 1024px",
+        "desktop": "> 1024px"
+      },
+      
+      "adaptations": {
+        "mobile": "Single column, sidebar becomes drawer, reduced padding",
+        "tablet": "Two column (sidebar + main), info panel stacks below",
+        "desktop": "Full three column layout"
+      }
+    },
+    
+    "accessibility": {
+      "contrast_ratios": "WCAG AA minimum (4.5:1 for text)",
+      "focus_indicators": "Visible outline on all interactive elements",
+      "touch_targets": "Minimum 44px x 44px",
+      "semantic_html": "Proper heading hierarchy, landmark regions"
+    },
+    
+    "usage_guidelines": {
+      "principles": [
+        "Soft, approachable aesthetic with gradient backgrounds",
+        "Clean white cards on colored backgrounds for content hierarchy",
+        "Conversational, friendly interface with rounded corners throughout",
+        "Consistent use of shadows for depth and layering",
+        "Icon-driven navigation with clear labeling",
+        "Generous whitespace for readability",
+        "Subtle animations for state changes"
+      ],
+      
+      "dos": [
+        "Use soft gradients for main backgrounds",
+        "Apply consistent border-radius (8px-18px range)",
+        "Maintain generous padding in cards and containers",
+        "Use shadows to create visual hierarchy",
+        "Keep text readable with good contrast",
+        "Use icons to support text labels"
+      ],
+      
+      "donts": [
+        "Avoid harsh color transitions",
+        "Don't use flat, borderless designs",
+        "Avoid cluttered layouts without whitespace",
+        "Don't mix too many different corner radius values",
+        "Avoid low-contrast text on gradient backgrounds"
+      ]
+    }
+  }
+}
